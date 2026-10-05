@@ -43,6 +43,13 @@ const DUE_KEYWORDS = [
 // get recorded as completed transactions dated in the future.
 const PRE_NOTIFICATION_PATTERNS = [/e-mandate/i, /will be deducted/i, /will be debited/i];
 
+// A lender confirming it received a loan repayment ("We confirm receiving Payment of INR 63,897.00
+// towards Personal Loan A/C 701***138103. The same has been credited to your A/C" — IndusInd) is
+// only a receipt: the money went into the loan account, and the matching debit already came from
+// the paying bank. Read as-is it's a "credited" bank transaction for the full EMI. Only skipped
+// when it's a credit, so a bank's own "debited ... towards Loan A/C" EMI alert is still recorded.
+const LOAN_REPAYMENT_RECEIPT_PATTERN = /towards\s+(?:your\s+)?(?:[a-z]+\s+)?loan\s+(?:a\/c|acc(?:ount)?)/i;
+
 const MONTHS: Record<string, number> = {
   jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
   jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
@@ -251,6 +258,7 @@ export function parseSmsByRegex(message: string, sender?: string): ParsedSmsData
 
   const type = extractType(stripConditionalPaidClauses(lowerMsg));
   if (!type) return null;
+  if (type === "credit" && LOAN_REPAYMENT_RECEIPT_PATTERN.test(message)) return null;
 
   const amount = extractAmount(message);
   if (!amount) return null;

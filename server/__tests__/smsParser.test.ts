@@ -395,6 +395,21 @@ test("HDFC card 'Spent' alert: multi-word merchant with trailing underscore", ()
   assert.equal(r!.merchant, "LIFE STYLE INTER");
 });
 
+console.log("\nLoan repayment acknowledgements:");
+
+test("IndusInd 'payment received towards Personal Loan A/C' is not a transaction", () => {
+  const sms = "We confirm receiving Payment of INR 63,897.00 towards Personal Loan A/C 701***138103. The same has been credited to your A/C on 05/10/26 - IndusInd Bank";
+  assert.equal(parseSmsByRegex(sms, "AX-INDUSB-S"), null);
+  assert.equal(parseDueSms(sms), null);
+});
+
+test("bank-side EMI debit towards a loan is still recorded as a debit", () => {
+  const r = parseSmsByRegex("Rs.63897 debited from A/c XX7900 on 05-Oct-26 towards Personal Loan A/C 701138103", "HDFCBK");
+  assert.ok(r, "should parse");
+  assert.equal(r!.type, "debit");
+  assert.equal(r!.amount, 63897);
+});
+
 // ── Summary ────────────────────────────────────────────────────────────────
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===\n`);
 if (failed > 0) process.exit(1);
