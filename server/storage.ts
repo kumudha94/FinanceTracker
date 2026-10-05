@@ -1,3 +1,4 @@
+import { loadCardLoanEmis } from "./cardLoanEmis";
 import { 
   users, accounts, categories, transactions, budgets, scheduledPayments, smsLogs,
   paymentOccurrences, savingsGoals, savingsContributions, salaryProfiles, salaryCycles,
@@ -1757,6 +1758,7 @@ export class DatabaseStorage implements IStorage {
     const creditCardAccounts = await this.getAllAccounts(userId);
     const creditCards = creditCardAccounts.filter(a => a.type === 'credit_card' && a.isActive);
     
+    const cardLoanEmis = await loadCardLoanEmis(this, userId, creditCards.map(c => c.id));
     const creditCardSpending = [];
     for (const card of creditCards) {
       // Calculate billing cycle dates
@@ -1793,7 +1795,8 @@ export class DatabaseStorage implements IStorage {
       
       const spent = cycleTransactions
         .filter(t => t.type === 'debit')
-        .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        .reduce((sum, t) => sum + parseFloat(t.amount), 0)
+        + cardLoanEmis.sum(card.id, cycleStartDate, cycleEndDate);
       
       const limit = card.monthlySpendingLimit ? parseFloat(card.monthlySpendingLimit) : null;
       const percentage = limit && limit > 0 ? Math.round((spent / limit) * 100) : 0;

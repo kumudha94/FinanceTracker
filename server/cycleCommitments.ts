@@ -1,5 +1,6 @@
 import { storage } from "./storage";
 import { getCyclePrimaryMonth, getCreditCardBillingCycle, getClosedCardCycle } from "./salaryUtils";
+import { loadCardLoanEmis } from "./cardLoanEmis";
 
 export type CommitmentMode = 'current' | 'next';
 
@@ -182,6 +183,11 @@ export async function buildCycleCommitments(
   const manualCCIds = new Set(
     activePayments.filter(p => p.paymentType === 'credit_card_bill').map(p => p.creditCardAccountId).filter(Boolean)
   );
+  // EMIs of loans billed on a card are part of that card's bill, so they're added to the bill
+  // below and dropped from the Loans group (cards whose bill amount we work out ourselves only).
+  const cardLoanEmis = await loadCardLoanEmis(storage, userId, ccCards.map(c => c.id));
+  const cardsWithEmisInBill = new Set<number>();
+  const formatEmi = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
   // Auto-detected credit card bills (spend-based) — one transaction-history query per card,
   // run concurrently instead of awaited in sequence.
@@ -204,6 +210,10 @@ export async function buildCycleCommitments(
         }
         queryEnd = new Date();
       }
+      // The EMI is on this cycle's statement even when its due date is still ahead.
+      const emiEnd = mode === 'current' ? queryEnd : getCreditCardBillingCycle(now, billingDay).cycleEnd;
+      const loanEmis = cardLoanEmis.sum(card.id, curCycleStart, emiEnd);
+      cardsWithEmisInBill.add(card.id);
       const curCycleTxns = await storage.getAllTransactions({
         userId,
         accountId: card.id,
@@ -212,7 +222,8 @@ export async function buildCycleCommitments(
       });
       const spentSoFar = curCycleTxns
         .filter(t => t.type === 'debit')
-        .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        .reduce((sum, t) => sum + parseFloat(t.amount), 0)
+        + loanEmis;
       if (spentSoFar <= 0) return null;
       const creditLimit = card.creditLimit ? parseFloat(card.creditLimit) : null;
       const itemId = `cc-auto-${card.id}`;
@@ -221,7 +232,7 @@ export async function buildCycleCommitments(
         name: `${card.name} Bill`,
         amount: spentSoFar,
         dueDate: billingDay,
-        subLabel: `Spent so far this cycle`,
+        subLabel: loanEmis > 0 ? `Spent so far this cycle · incl. ${formatEmi(loanEmis)} loan EMI` : `Spent so far this cycle`,
         creditLimit,
         excluded: isExcluded('credit_card_bill', itemId),
       };
@@ -234,6 +245,7 @@ export async function buildCycleCommitments(
       .filter(p => p.paymentType === 'credit_card_bill' && isPaymentDueInCycle(p) && manualCCIds.has(p.creditCardAccountId))
       .map(async (p) => {
         let amount = parseFloat(p.amount || '0');
+        let loanEmis = 0;
 
         // If amount is 0 (auto-calculate), fetch the actual billing cycle amount
         if (amount === 0 && p.creditCardAccountId) {
@@ -250,6 +262,9 @@ export async function buildCycleCommitments(
             amount = cycleTransactions
               .filter(t => t.type === 'debit')
               .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            loanEmis = cardLoanEmis.sum(creditCardAccount.id, billStart, billEnd);
+            amount += loanEmis;
+            cardsWithEmisInBill.add(creditCardAccount.id);
           }
         }
 
@@ -263,7 +278,7 @@ export async function buildCycleCommitments(
           name: p.name,
           amount,
           dueDate: p.dueDate,
-          subLabel: 'Monthly',
+          subLabel: loanEmis > 0 ? `Monthly · incl. ${formatEmi(loanEmis)} loan EMI` : 'Monthly',
           creditLimit,
           excluded: isExcluded('credit_card_bill', p.id),
         };
@@ -273,7 +288,10 @@ export async function buildCycleCommitments(
   return {
     plannedIncome: plannedIncomeItems,
     scheduledPayments: scheduledPaymentItems,
-    loans: loanItems,
+    loans: loanItems.filter(item => {
+      const loan = activeLoans.find(l => l.id === item.id);
+      return !(loan?.accountId && cardsWithEmisInBill.has(loan.accountId));
+    }),
     insurance: insuranceItems,
     creditCardBills: [...autoCcItems, ...manualCcItems],
     savings: savingsItems,

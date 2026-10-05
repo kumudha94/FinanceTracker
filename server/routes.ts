@@ -49,6 +49,7 @@ import { authenticateToken } from "./authMiddleware";
 import { validateApiKey, validateMiloApiKey } from "./apiKeyMiddleware";
 import { verifyToken } from "./jwtService";
 import { PRIVACY_POLICY_HTML } from "./privacyPolicy";
+import { loadCardLoanEmis } from "./cardLoanEmis";
 
 // Configure multer for file uploads (memory storage for processing)
 const upload = multer({ 
@@ -2988,6 +2989,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const creditCardAccounts = await storage.getAllAccounts(userId);
       const creditCards = creditCardAccounts.filter(a => a.type === 'credit_card' && a.isActive);
+      const cardLoanEmis = await loadCardLoanEmis(storage, userId, creditCards.map(c => c.id));
       // One transaction-history query per card, run concurrently instead of awaited in sequence.
       const creditCardSpending = await Promise.all(creditCards.map(async (card) => {
         let cycleStartDate: Date;
@@ -3014,7 +3016,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         const spent = cycleTransactions
           .filter(t => t.type === 'debit')
-          .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+          .reduce((sum, t) => sum + parseFloat(t.amount), 0)
+          + cardLoanEmis.sum(card.id, cycleStartDate, cycleEndDate);
         const limit = card.monthlySpendingLimit ? parseFloat(card.monthlySpendingLimit) : null;
         const percentage = limit && limit > 0 ? Math.round((spent / limit) * 100) : 0;
         let color = '#22c55e';
