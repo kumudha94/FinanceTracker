@@ -1,0 +1,22 @@
+# Only the server build context is uploaded for 'gcloud run deploy --source .' — mirrors .dockerignore.
+.gcloudignore
+node_modules
+dist
+.env
+.env:Zone.Identifier
+*.log
+.git
+.github
+.gstack
+.vscode
+.worktrees
+mobile
+docs
+attached_assets
+proofs
+tasker-profiles
+*.md
+*.db
+local.db
+*.aab
+*.apk
