@@ -374,6 +374,27 @@ test("ICICI prepaid (Meal Card) top-up: 'loaded with' is a credit", () => {
   assert.equal(r!.availableBalance, 9170.52);
 });
 
+console.log("\nHDFC credit card 'Spent' alerts (ISO date):");
+
+test("HDFC card 'Spent ... On yyyy-mm-dd:hh:mm:ss' keeps the real date, not 26-10-04", () => {
+  const sms = "Spent Rs.2307 On HDFC Bank Card 6460 At ..WESTSIDE_ On 2026-10-04:16:26:34.Not You? To Block+Reissue Call 18002586161/SMS BLOCK CC 6460 to 7308080808";
+  const r = parseSmsByRegex(sms, "AD-HDFCBK-S");
+  assert.ok(r, "should parse");
+  assert.equal(r!.type, "debit");
+  assert.equal(r!.amount, 2307);
+  assert.equal(r!.accountLastDigits, "6460");
+  assert.equal(r!.date, "2026-10-04T00:00:00.000Z");
+  assert.equal(r!.merchant, "WESTSIDE");
+});
+
+test("HDFC card 'Spent' alert: multi-word merchant with trailing underscore", () => {
+  const sms = "Spent Rs.3098 On HDFC Bank Card 6460 At ..LIFE STYLE INTER_ On 2026-10-04:16:58:38.Not You? To Block+Reissue Call 18002586161/SMS BLOCK CC 6460 to 7308080808";
+  const r = parseSmsByRegex(sms, "AD-HDFCBK-S");
+  assert.ok(r, "should parse");
+  assert.equal(r!.date, "2026-10-04T00:00:00.000Z");
+  assert.equal(r!.merchant, "LIFE STYLE INTER");
+});
+
 // ── Summary ────────────────────────────────────────────────────────────────
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===\n`);
 if (failed > 0) process.exit(1);

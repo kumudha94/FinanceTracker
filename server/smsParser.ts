@@ -161,7 +161,9 @@ function extractMerchant(msg: string): string | undefined {
   }
 
   const patterns = [
-    /\bat\s+([A-Z][A-Z0-9 &\-\.]{2,35}?)(?:\.|,|\s+on\s|\s+avl|\s+ref|\s*\n|$)/i,
+    // HDFC card alerts pad the merchant as "At ..WESTSIDE_ On ..." — skip the leading dots and
+    // drop the trailing underscore.
+    /\bat\s+\.*([A-Z][A-Z0-9 &\-\.]{2,35}?)_?(?:\.|,|\s+on\s|\s+avl|\s+ref|\s*\n|$)/i,
     /\bto\s+(?:upi-)?([A-Z][A-Z0-9 &\-\.@]{2,35}?)(?:\.|,|\s+on\s|\s+avl|\s+ref|\s*\n|$)/i,
     /\bfor\s+([A-Z][A-Z0-9 &\-\.]{2,35}?)(?:\.|,|\s+on\s|\s+avl|\s+ref|\s*\n|$)/i,
     /info:\s*([A-Z][A-Z0-9 &\-\.]{2,35}?)(?:\.|,|\n|$)/i,
@@ -184,6 +186,9 @@ function extractMerchant(msg: string): string | undefined {
 
 function extractDate(msg: string): string | undefined {
   const patterns: Array<[RegExp, (m: RegExpMatchArray) => [number, number, number] | null]> = [
+    // ISO "2026-10-04" (HDFC card alerts: "On 2026-10-04:16:26:34") must be tried first — the
+    // dd-mm-yy pattern below would otherwise read its "26-10-04" tail as 26 Oct 2004.
+    [/(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/, m => [parseInt(m[3]), parseInt(m[2]), parseInt(m[1])]],
     [/(\d{2})-([A-Za-z]{3})-(\d{2,4})/, m => {
       const month = MONTHS[m[2].toLowerCase()];
       return month ? [parseInt(m[1]), month, parseInt(m[3])] : null;
@@ -192,8 +197,8 @@ function extractDate(msg: string): string | undefined {
       const month = MONTHS[m[2].toLowerCase()];
       return month ? [parseInt(m[1]), month, parseInt(m[3])] : null;
     }],
-    [/(\d{2})\/(\d{2})\/(\d{2,4})/, m => [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])]],
-    [/(\d{2})-(\d{2})-(\d{2,4})/, m => [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])]],
+    [/(?<!\d)(\d{2})\/(\d{2})\/(\d{2,4})/, m => [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])]],
+    [/(?<!\d)(\d{2})-(\d{2})-(\d{2,4})/, m => [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])]],
   ];
 
   for (const [pattern, extract] of patterns) {
