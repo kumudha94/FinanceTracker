@@ -1,16 +1,16 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml:2:13-83
-INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml:2:13-83
+ADDED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml:2:13-83
+INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml:2:13-83
 	package
-		INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml
+		INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml
 	xmlns:android
-		ADDED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml:2:23-81
+		ADDED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml:2:23-81
 uses-sdk
-INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml reason: use-sdk injection requested
-INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml
-INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml
+INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml reason: use-sdk injection requested
+INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml
+INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml
 	android:targetSdkVersion
-		INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml
+		INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml
 	android:minSdkVersion
-		INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest8519996715267967411.xml
+		INJECTED from /home/kgd122/personal/FinanceTracker/mobile/modules/notification-listener-bridge/android/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest16025959555154267612.xml
